@@ -4,7 +4,7 @@ metadata:
   name: frontend
   namespace: bloomcart
 spec:
-  type: NodePort
+  type: LoadBalancer   # Docker Desktop serves it on http://localhost; minikube still uses nodePort 30088
   selector: { app: frontend }
   ports: [{ port: 80, nodePort: 30088 }]
 ---
