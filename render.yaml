@@ -1,43 +1,47 @@
-# Render Blueprint: New > Blueprint in the Render dashboard, pick this repo.
+# Render Blueprint (free tier): New > Blueprint in the Render dashboard, pick this repo.
+# Free services sleep after 15 min idle; the first request after that is slow.
+# If Render adds a suffix to a service's onrender.com URL (name taken), update the
+# *_SERVICE_URL values below (or in the dashboard) to the real URLs.
+
 databases:
   - name: bloomcart-db
     databaseName: bloomcart        # both services share it; their tables don't overlap
     user: shop
-    plan: free                     # free DBs expire after 30 days; use basic-256mb to keep data
+    plan: free                     # expires 30 days after creation
 
 services:
-  - type: pserv                    # private: reachable only from other Render services
-    name: user-service
+  - type: web
+    name: bloomcart-user-service
     runtime: docker
     rootDir: user-service
-    plan: starter
+    plan: free
     envVars:
       - { key: DB_HOST,     fromDatabase: { name: bloomcart-db, property: host } }
       - { key: DB_PORT,     fromDatabase: { name: bloomcart-db, property: port } }
       - { key: DB_NAME,     fromDatabase: { name: bloomcart-db, property: database } }
       - { key: DB_USER,     fromDatabase: { name: bloomcart-db, property: user } }
       - { key: DB_PASSWORD, fromDatabase: { name: bloomcart-db, property: password } }
-      - { key: JAVA_TOOL_OPTIONS, value: "-XX:MaxRAMPercentage=75" }
+      - { key: JAVA_TOOL_OPTIONS, value: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:TieredStopAtLevel=1" }
 
-  - type: pserv
-    name: product-service
+  - type: web
+    name: bloomcart-product-service
     runtime: docker
     rootDir: product-service
-    plan: starter
+    plan: free
     envVars:
       - { key: DB_HOST,     fromDatabase: { name: bloomcart-db, property: host } }
       - { key: DB_PORT,     fromDatabase: { name: bloomcart-db, property: port } }
       - { key: DB_NAME,     fromDatabase: { name: bloomcart-db, property: database } }
       - { key: DB_USER,     fromDatabase: { name: bloomcart-db, property: user } }
       - { key: DB_PASSWORD, fromDatabase: { name: bloomcart-db, property: password } }
-      - { key: USER_SERVICE_HOSTPORT, fromService: { type: pserv, name: user-service, property: hostport } }
-      - { key: JAVA_TOOL_OPTIONS, value: "-XX:MaxRAMPercentage=75" }
+      - { key: USER_SERVICE_URL, value: "https://bloomcart-user-service.onrender.com" }
+      - { key: JAVA_TOOL_OPTIONS, value: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:TieredStopAtLevel=1" }
 
-  - type: web                      # the only public service: UI + /api gateway
+  - type: web                      # UI + /api gateway
     name: bloomcart
     runtime: docker
     rootDir: frontend
     plan: free
     envVars:
-      - { key: USER_SERVICE_HOSTPORT,    fromService: { type: pserv, name: user-service,    property: hostport } }
-      - { key: PRODUCT_SERVICE_HOSTPORT, fromService: { type: pserv, name: product-service, property: hostport } }
+      - { key: USER_SERVICE_URL,    value: "https://bloomcart-user-service.onrender.com" }
+      - { key: PRODUCT_SERVICE_URL, value: "https://bloomcart-product-service.onrender.com" }
