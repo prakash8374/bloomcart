@@ -1,0 +1,11 @@
+# Build output
+target/
+node_modules/
+dist/
+
+# Secrets (Tailscale auth key etc.)
+.env
+
+# Backups / OS files
+*.bak
+.DS_Store
