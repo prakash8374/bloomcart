@@ -3,9 +3,11 @@ kind: Service
 metadata:
   name: product-service
   namespace: bloomcart
+  labels: { app: product-service }
 spec:
   selector: { app: product-service }
-  ports: [{ port: 8082 }]
+  ports:
+    - { name: http, port: 8082, targetPort: 8082 }
 ---
 apiVersion: apps/v1
 kind: Deployment
