@@ -1,0 +1,31 @@
+# Tells the kube-prometheus-stack Prometheus (Helm release "monitoring")
+# to scrape the Spring Boot services' /actuator/prometheus endpoints.
+# The "release: monitoring" label is required: the operator only picks up
+# ServiceMonitors that carry it.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: product-service
+  namespace: bloomcart
+  labels: { release: monitoring }
+spec:
+  selector:
+    matchLabels: { app: product-service }
+  endpoints:
+    - port: http
+      path: /actuator/prometheus
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: user-service
+  namespace: bloomcart
+  labels: { release: monitoring }
+spec:
+  selector:
+    matchLabels: { app: user-service }
+  endpoints:
+    - port: http
+      path: /actuator/prometheus
+      interval: 15s
