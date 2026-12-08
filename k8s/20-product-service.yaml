@@ -13,7 +13,7 @@ metadata:
   name: product-service
   namespace: bloomcart
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels: { app: product-service }
   template:
